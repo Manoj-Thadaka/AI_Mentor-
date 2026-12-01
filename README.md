@@ -49,6 +49,7 @@ Prerequisites: Node.js 20+, Python 3.10+, and Docker (for PostgreSQL and Redis).
 npm install
 Copy-Item .env.example .env          # then fill in JWT_SECRET and provider keys
 docker compose up -d                 # PostgreSQL on 5432, Redis on 6379
+# If 5432 is busy: set POSTGRES_PORT=5433 in .env and match DATABASE_URL
 npm run migrate                      # apply db/migrations (additive + reversible)
 npm run lint
 npm test
