@@ -1,0 +1,26 @@
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+Level = Literal[0, 1, 2, 3]
+Task = Literal["quiz", "retest", "outline", "lesson", "lesson_check"]
+
+
+class GenerationRequest(BaseModel):
+    """Only non-personal context is accepted (AI-17)."""
+
+    # Extra fields (e.g. names or emails) are rejected, not forwarded to a provider.
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+
+    task: Task | None = None  # the URL path is authoritative for the generation task
+    skill_key: str = Field(alias="skillKey", min_length=1)
+    level: Level
+    topic: str | None = None
+    prompt_version: str = Field(alias="promptVersion", default="v1")
+
+
+class GenerationResult(BaseModel):
+    success: bool
+    data: dict
+    prompt_version: str
+    provider: str

@@ -1,0 +1,9 @@
+[
+  "rm -rf",
+  "sudo ",
+  "curl | sh",
+  "chmod 777",
+  "mkfs",
+  "dd if=",
+  ":(){:|:&};:"
+]

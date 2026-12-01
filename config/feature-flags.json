@@ -1,0 +1,8 @@
+{
+  "video": false,
+  "voice": false,
+  "catalog": false,
+  "payments": false,
+  "liveDoubts": false,
+  "lessonRegenerate": false
+}

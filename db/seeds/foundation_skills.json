@@ -1,0 +1,8 @@
+[
+  { "skillKey": "python_basics", "skillName": "Python basics" },
+  { "skillKey": "git_github", "skillName": "Git and GitHub" },
+  { "skillKey": "sql", "skillName": "SQL" },
+  { "skillKey": "linux_cli", "skillName": "Linux CLI" },
+  { "skillKey": "rest_apis", "skillName": "REST APIs" },
+  { "skillKey": "networking", "skillName": "Networking" }
+]

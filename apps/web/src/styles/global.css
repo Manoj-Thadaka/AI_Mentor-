@@ -1,0 +1,65 @@
+:root {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #14243a;
+  background: #f7f9fc;
+  line-height: 1.5;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+.app-shell header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  background: #214b75;
+  color: white;
+}
+
+.app-shell header a { color: white; text-decoration: none; margin-right: 1rem; }
+.app-shell header .brand { font-weight: 700; font-size: 1.2rem; }
+.app-shell header nav { display: flex; align-items: center; gap: 1rem; }
+.app-shell header button { background: transparent; color: white; border: 1px solid white; }
+
+main { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+
+.card {
+  background: white;
+  border: 1px solid #d5e0ee;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(20, 36, 58, 0.05);
+}
+
+.card form { display: grid; gap: 1rem; max-width: 420px; }
+.card label { display: grid; gap: 0.35rem; }
+.card input { padding: 0.6rem; border: 1px solid #9fb2c8; border-radius: 6px; }
+
+button {
+  padding: 0.6rem 1rem;
+  border: 0;
+  border-radius: 6px;
+  background: #214b75;
+  color: white;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+button:focus-visible, a:focus-visible { outline: 3px solid #e4a628; }
+
+.steps { line-height: 1.9; }
+.step-panel { margin: 1.5rem 0; padding: 1rem; background: #f0f5fa; border-radius: 8px; }
+.actions { display: flex; gap: 0.75rem; }
+.role-list { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
+.role-list li { display: flex; justify-content: space-between; padding: 0.75rem; border: 1px solid #d5e0ee; border-radius: 8px; }
+
+.hint, .placeholder { color: #60758e; }
+pre { overflow-x: auto; background: #f0f5fa; padding: 1rem; border-radius: 8px; }
+
+@media (max-width: 767px) {
+  main { margin: 1rem auto; }
+  .app-shell header { padding: 0.75rem 1rem; }
+}

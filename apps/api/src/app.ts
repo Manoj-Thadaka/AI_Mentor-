@@ -1,0 +1,57 @@
+import cors from "cors";
+import express, { type NextFunction, type Request, type Response } from "express";
+import helmet from "helmet";
+import { getFlags } from "./config/flags";
+import { notFound } from "./errors";
+import { adminRouter } from "./modules/admin/admin.routes";
+import { authRouter } from "./modules/auth/auth.routes";
+import { learningRouter } from "./modules/learning/learning.routes";
+import { onboardingRouter } from "./modules/onboarding/onboarding.routes";
+import { pathRouter } from "./modules/path/path.routes";
+import { quizRouter } from "./modules/quiz/quiz.routes";
+import { rolesRouter } from "./modules/roles/roles.routes";
+import { errorHandler, notFoundHandler } from "./middleware/error";
+
+/** Phase 2 features stay unreachable while their settings are off (IF-10). */
+function disabledFeatureGuard(req: Request, _res: Response, next: NextFunction): void {
+  const flags = getFlags();
+  const prefix = req.path.split("/")[1];
+  const flagByPrefix: Record<string, keyof typeof flags> = {
+    video: "video",
+    voice: "voice",
+    catalog: "catalog",
+    payments: "payments",
+  };
+  const flag = flagByPrefix[prefix];
+  if (flag && !flags[flag]) {
+    next(notFound("Feature is not available"));
+    return;
+  }
+  next();
+}
+
+export function createApp(): express.Express {
+  const app = express();
+
+  app.disable("x-powered-by");
+  app.use(helmet());
+  app.use(cors());
+  app.use(express.json({ limit: "1mb" }));
+
+  app.get("/health", (_req, res) => {
+    res.json({ status: "ok", service: "user-api", version: "0.1.0" });
+  });
+
+  app.use("/api/v1", disabledFeatureGuard);
+  app.use("/api/v1/auth", authRouter);
+  app.use("/api/v1/onboarding", onboardingRouter);
+  app.use("/api/v1/roles", rolesRouter);
+  app.use("/api/v1/quiz", quizRouter);
+  app.use("/api/v1/path", pathRouter);
+  app.use("/api/v1/learning", learningRouter);
+  app.use("/api/v1/admin", adminRouter);
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
+  return app;
+}

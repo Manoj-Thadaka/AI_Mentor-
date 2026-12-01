@@ -6,17 +6,21 @@ learning path, and writes personalised text lessons with AI — tracking progres
 the way.
 
 > **Repository status — read this first**
-> This repository currently contains the **Phase 1 specification and architecture
-> artefacts**, not the application source code. The tracked baseline is a single
-> commit containing this README; the `Doccumnets/` folder holds the SRS, the change
-> list, and the diagrams. The SRS names `github.com/Deepak3699/Ai_Mentor` as the
-> implementation repository that these requirements extend. No setup or run commands
-> are documented here because no buildable code is present in this repository yet.
+> This repository holds the **Phase 1 specification** (`Doccumnets/`) and a **runnable
+> code scaffold** built to that specification: React web app, Express User API, Python
+> AI service, database migrations, role seeds, shared types, CI and project docs.
+> Route handlers are intentionally stubs (`501 NOT_IMPLEMENTED`) except for health,
+> roles, feature flags and the pure deterministic logic (gaps, path ordering, role fit).
+> See [Implementation status](#implementation-status) before expecting a complete product.
+> The SRS names `github.com/Deepak3699/Ai_Mentor` as the repository whose existing code
+> is reused for login and other shared services.
 
 ---
 
 ## Contents
 
+- [Getting started](#getting-started)
+- [Implementation status](#implementation-status)
 - [What Phase 1 delivers](#what-phase-1-delivers)
 - [How the learner flow works](#how-the-learner-flow-works)
 - [Feature set](#feature-set)
@@ -34,6 +38,54 @@ the way.
 - [Team and working agreement](#team-and-working-agreement)
 - [Regenerating the diagrams](#regenerating-the-diagrams)
 - [License](#license)
+
+---
+
+## Getting started
+
+Prerequisites: Node.js 20+, Python 3.10+, and Docker (for PostgreSQL and Redis).
+
+```powershell
+npm install
+Copy-Item .env.example .env          # then fill in JWT_SECRET and provider keys
+docker compose up -d                 # PostgreSQL on 5432, Redis on 6379
+npm run migrate                      # apply db/migrations (additive + reversible)
+npm run lint
+npm test
+npm run dev:api                      # http://localhost:4000
+npm run dev:web                      # http://localhost:5173
+```
+
+The Python AI service runs separately:
+
+```powershell
+cd services/ai_service
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+$env:AI_PROVIDER_MODE = "mock"       # CI and local tests never use real quota
+uvicorn app.main:app --reload --port 8000
+```
+
+`AI_PROVIDER_MODE=mock` returns deterministic fixtures, so the whole stack works
+without API keys. Switch to `gemini` or `groq` with the matching key in `.env`.
+
+## Implementation status
+
+| Area | Status | Notes |
+|------|--------|-------|
+| Spec and diagrams | Complete | Final SRS v1.0, change list, six diagrams and editable Graphviz sources |
+| Web app shell | Scaffold | Routes, layout, API client, TanStack Query, Loading/Empty/Error/Success states |
+| User API shell | Scaffold | Health, CORS/helmet, versioned routes, JWT/ownership middleware, error contract, rate-limit fallback, feature-flag guard |
+| Deterministic logic | Implemented | Gap calculation, path ordering (FR-B07), role fit (FR-B12), seed validation (DT-02) with unit tests |
+| AI service | Scaffold + core | Prompt registry, provider interface (Gemini/Groq/Mock), validation, safety, retry/backup orchestration with tests |
+| Database | Scaffold | Six reversible migrations covering the 12 SRS tables plus proposed operational tables |
+| Seeds and flags | Complete | Seven role seed files, syllabus mapping, foundation skills, all Phase 2 settings off |
+| CI and docs | Complete | GitHub Actions (lint, tests, build, secret scan), CONTRIBUTING, SECURITY, product flow, architecture, API contract |
+| Business endpoints | Stubs | Quiz, onboarding persistence, path, lessons and admin CRUD return `501 NOT_IMPLEMENTED` |
+
+`README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `docs/product-flow.md` and
+`ai_service/README.md` are the repository documents referenced by the SRS.
 
 ---
 
@@ -292,17 +344,53 @@ change log and the traceability matrix is updated the same day.
 ## Repository layout
 
 ```text
-Doccumnets/
-├── AI Mentor Change List and Work Split.docx
-├── AI Mentor Phase 1 SRS v1.0.pdf
-└── AI Mentor Architecture/
-    ├── Production Architecture.png
-    ├── Purpose Logical Architecture.png
-    ├── Conceptual ERD 12-sSRS tables.png
-    ├── DFD level0 (context).png
-    ├── DFD level1 (processes stores).png
-    ├── Database Schema (grouping integrity).png
-    └── Archived/                # editable Graphviz (.dot) sources for every diagram
+apps/
+├── api/                       # Express User API (/api/v1)
+│   └── src/
+│       ├── config/            # env and feature settings
+│       ├── db/                # pool, migration runner, seed loader
+│       ├── middleware/        # auth, ownership, validation, errors, rate limits
+│       ├── modules/           # auth, onboarding, roles, quiz, path, learning, admin
+│       ├── ai/                # client for the Python AI service
+│       └── tests/             # vitest + supertest
+└── web/                       # React + TypeScript SPA
+    └── src/
+        ├── api/               # fetch client and TanStack Query hooks
+        ├── components/        # layout, route guard, async states
+        ├── hooks/             # auth helper
+        ├── pages/             # login, onboarding, roles, quiz, dashboard, lesson
+        └── styles/
+packages/shared/src/           # domain types used by web and api
+services/ai_service/           # FastAPI generation service
+├── app/
+│   ├── api/                   # /generate/{task}
+│   ├── generation/            # validator, safety, retry orchestrator
+│   ├── prompts/               # versioned prompt registry
+│   ├── providers/             # Gemini, Groq, Mock behind one interface
+│   ├── resources/             # editable dangerous-command and approved-site lists
+│   ├── config.py
+│   └── schemas.py
+└── tests/                     # pytest
+db/
+├── migrations/                # six reversible SQL migrations
+└── seeds/
+    ├── roles/                 # one JSON file per role
+    ├── syllabus_mapping.json
+    └── foundation_skills.json
+config/feature-flags.json      # video, voice, catalog, payments off
+docs/                          # product flow, architecture, API contract
+.github/workflows/ci.yml
+Doccumnets/                    # SRS, change list and architecture diagrams
+    ├── AI Mentor Change List and Work Split.docx
+    ├── AI Mentor Phase 1 SRS v1.0.pdf
+    └── AI Mentor Architecture/
+        ├── Production Architecture.png
+        ├── Purpose Logical Architecture.png
+        ├── Conceptual ERD 12-sSRS tables.png
+        ├── DFD level0 (context).png
+        ├── DFD level1 (processes stores).png
+        ├── Database Schema (grouping integrity).png
+        └── Archived/          # editable Graphviz (.dot) sources
 ```
 
 ## Documentation index
@@ -317,6 +405,12 @@ Doccumnets/
 | [DFD Level 0 — context](<Doccumnets/AI Mentor Architecture/DFD level0 (context).png>) | Learner, AI providers, and maintainer around the system boundary |
 | [DFD Level 1 — processes and stores](<Doccumnets/AI Mentor Architecture/DFD level1 (processes stores).png>) | P1 profile → P2 assess → P3 career → P4 generate → P5 lesson check → P6 dashboard, with data stores D1–D5 |
 | [Database schema and integrity](<Doccumnets/AI Mentor Architecture/Database Schema (grouping integrity).png>) | Table groups, keys, and implementation checks |
+| [CONTRIBUTING](CONTRIBUTING.md) | Workflow, requirement ID conventions, local development, rules that are easy to break |
+| [SECURITY](SECURITY.md) | Data handling, delivery controls and vulnerability reporting |
+| [Product flow](docs/product-flow.md) | Learner flow diagram and product rules |
+| [Architecture](docs/architecture.md) | Layer responsibilities, diagram links and boundaries |
+| [API contract](docs/api-contract.md) | Routes, error contract and HTTP statuses |
+| [AI service README](services/ai_service/README.md) | AI service layout, local run and test commands |
 
 Editable sources for all six diagrams are in
 [`Doccumnets/AI Mentor Architecture/Archived/`](<Doccumnets/AI Mentor Architecture/Archived/>).

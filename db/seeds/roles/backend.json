@@ -1,0 +1,13 @@
+{
+  "role": "Backend Development",
+  "skills": [
+    { "skill_key": "python", "target_level": 2, "importance": 3, "stage": 1, "prerequisites": [] },
+    { "skill_key": "sql", "target_level": 3, "importance": 3, "stage": 1, "prerequisites": [] },
+    { "skill_key": "linux", "target_level": 1, "importance": 2, "stage": 1, "prerequisites": [] },
+    { "skill_key": "git", "target_level": 1, "importance": 2, "stage": 1, "prerequisites": [] },
+    { "skill_key": "rest_apis", "target_level": 3, "importance": 3, "stage": 2, "prerequisites": ["python"] },
+    { "skill_key": "testing", "target_level": 2, "importance": 2, "stage": 2, "prerequisites": ["python"] },
+    { "skill_key": "docker", "target_level": 2, "importance": 2, "stage": 3, "prerequisites": ["linux"] },
+    { "skill_key": "caching", "target_level": 1, "importance": 1, "stage": 3, "prerequisites": ["rest_apis"] }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "name": "ai-mentor",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI Mentor Phase 1 - personalised learning and career guidance platform",
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev --workspace @ai-mentor/api",
+    "dev:web": "npm run dev --workspace @ai-mentor/web",
+    "build": "npm run build --workspace @ai-mentor/shared && npm run build --workspace @ai-mentor/api && npm run build --workspace @ai-mentor/web",
+    "test": "npm run test --workspace @ai-mentor/shared && npm run test --workspace @ai-mentor/api && npm run test --workspace @ai-mentor/web",
+    "lint": "npm run lint --workspace @ai-mentor/api && npm run lint --workspace @ai-mentor/web",
+    "migrate": "npm run migrate --workspace @ai-mentor/api"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3"
+  }
+}

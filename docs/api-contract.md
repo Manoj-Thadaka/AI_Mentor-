@@ -1,0 +1,46 @@
+# API contract (Phase 1)
+
+All routes are under `/api/v1` and require `Authorization: Bearer <JWT>` unless public.
+Transport is HTTPS with `application/json`. Optional `Idempotency-Key` deduplicates a
+repeat request within 5 seconds (NFR-09). Lesson responses may use SSE (`text/event-stream`).
+
+## Routes
+
+| Group | Method and path |
+|-------|-----------------|
+| Auth (reused) | `POST /auth/register`, `POST /auth/login`, `GET /auth/me` |
+| Onboarding | `POST /onboarding/form`, `GET /onboarding/form`, `PUT /onboarding/form` |
+| Roles | `GET /roles`, `POST /roles/suggest`, `POST /roles/select` |
+| Quiz | `POST /quiz/generate`, `POST /quiz/:quizId/submit`, `GET /quiz/:quizId/result` |
+| Path | `POST /path/generate`, `GET /path`, `GET /path/:pathId` |
+| Content | `GET /path/:pathId/items/:itemId/outline`, `GET /path/:pathId/lessons/:lessonId`, `GET|POST /path/:pathId/lessons/:lessonId/check` |
+| Learning | `GET /learning/dashboard`, `POST /learning/topics/:progressId/complete` |
+| Admin | `GET /admin/flags`, `GET /admin/roles`, `GET /admin/audit`, `PUT /admin/prompts` |
+| Health | `GET /health` (public) |
+
+## Error contract
+
+Every failed request uses one shape so the front end needs no route-specific logic:
+
+```json
+{
+  "success": false,
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "yearOfStudy must be a positive integer.",
+    "details": []
+  }
+}
+```
+
+| Status | Category | Typical trigger |
+|--------|----------|-----------------|
+| 400 | Bad request | Missing fields, malformed JSON, wrong types |
+| 401 | Unauthorized | Missing, expired or invalid JWT |
+| 403 | Forbidden | Resource belongs to another learner |
+| 404 | Not found | Unknown ID, or a Phase 2 feature switched off |
+| 422 | Unprocessable | AI returned invalid content after all retries |
+| 429 | Too many requests | AI request limit reached (30 per rolling hour) |
+| 503 | Service unavailable | AI service or provider unreachable |
+
+Routes that are scaffolded but not yet implemented return `501 NOT_IMPLEMENTED`.

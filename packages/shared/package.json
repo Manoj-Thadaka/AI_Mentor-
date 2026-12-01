@@ -1,0 +1,14 @@
+{
+  "name": "@ai-mentor/shared",
+  "version": "0.1.0",
+  "private": true,
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "echo \"shared package: type-only, no runtime tests\""
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3"
+  }
+}

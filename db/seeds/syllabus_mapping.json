@@ -1,0 +1,7 @@
+[
+  { "collegeSubject": "Computer Networks", "skillKey": "networking", "startingLevel": 1 },
+  { "collegeSubject": "Operating Systems", "skillKey": "linux", "startingLevel": 1 },
+  { "collegeSubject": "Database Management Systems", "skillKey": "sql", "startingLevel": 1 },
+  { "collegeSubject": "Programming", "skillKey": "python", "startingLevel": 1 },
+  { "collegeSubject": "Software Engineering", "skillKey": "software_development", "startingLevel": 1 }
+]
