@@ -2,14 +2,15 @@ import { Router } from "express";
 import { notImplemented } from "../../errors";
 import { requireAuth } from "../../middleware/auth";
 import { aiRateLimit } from "../../middleware/rateLimit";
+import { listPathsHandler, pathDashboardHandler } from "../dashboard/dashboard.routes";
 
 export const pathRouter = Router();
 
 pathRouter.use(requireAuth);
 
 pathRouter.post("/generate", (_req, _res, next) => next(notImplemented("Build learning path")));
-pathRouter.get("/", (_req, _res, next) => next(notImplemented("List active paths")));
-pathRouter.get("/:pathId", (_req, _res, next) => next(notImplemented("Dashboard data")));
+pathRouter.get("/", listPathsHandler);
+pathRouter.get("/:pathId", pathDashboardHandler);
 
 pathRouter.get("/:pathId/items/:itemId/outline", aiRateLimit, (_req, _res, next) => {
   next(notImplemented("Get or generate topic outline"));
