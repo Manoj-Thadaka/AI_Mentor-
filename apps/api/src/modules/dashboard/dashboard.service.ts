@@ -101,11 +101,13 @@ async function compose(db: Db, studentId: string, current: PathRow | null): Prom
       WHERE o.prompt_version = $3`,
     [pathSkills, pathSkills.map((key) => verified[key] ?? 0), env.promptVersion],
   );
-  const outlines: DashboardInput["outlines"] = {};
-  for (const row of outlineRows.rows) {
-    const topics = parseOutlineTopics(row.topics);
-    if (topics) outlines[row.skill_key] = topics;
-  }
+  // fromEntries defines own keys, so even a "__proto__" skill key stays an ordinary entry.
+  const outlines: DashboardInput["outlines"] = Object.fromEntries(
+    outlineRows.rows.flatMap((row) => {
+      const topics = parseOutlineTopics(row.topics);
+      return topics ? [[row.skill_key, topics] as const] : [];
+    }),
+  );
 
   return buildDashboard({
     pathId: current?.path_id ?? null,

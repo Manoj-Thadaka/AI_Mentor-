@@ -192,6 +192,32 @@ describe("buildDashboard (FR-B17 to FR-B20)", () => {
     expect(view.nextTopic).toMatchObject({ skillKey: "python_basics", topic: null });
   });
 
+  it("treats skill keys that shadow Object.prototype as ordinary keys, not inherited values", () => {
+    const odd: RoleSkillRow[] = ["constructor", "toString", "__proto__"].map((skillKey) => ({
+      skillKey,
+      skillName: skillKey,
+      targetLevel: 2,
+      importance: 2,
+      stage: 1,
+      prerequisites: [],
+    }));
+    const empty = buildDashboard(input({ roleSkills: odd }));
+    expect(empty.skills.map((s) => s.verifiedLevel)).toEqual([0, 0, 0]);
+    expect(empty.percentComplete).toBe(0);
+    expect(empty.nextTopic).toMatchObject({ topic: null });
+
+    const view = buildDashboard(
+      input({
+        roleSkills: odd,
+        verified: Object.fromEntries([["__proto__", 2]]),
+        outlines: Object.fromEntries([["constructor", ["A", "B", "C", "D"]]]),
+      }),
+    );
+    expect(view.skills.find((s) => s.skillKey === "__proto__")?.verifiedLevel).toBe(2);
+    expect(view.percentComplete).toBe(33);
+    expect(view.nextTopic).toMatchObject({ skillKey: "constructor", topic: "A" });
+  });
+
   it("gives the same answer for the same input every time (no AI, deterministic)", () => {
     const runs = new Set(
       Array.from({ length: 100 }, () =>

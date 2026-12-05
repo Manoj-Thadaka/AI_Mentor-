@@ -33,8 +33,12 @@ export interface DashboardInput {
   doneTopics: ReadonlySet<string>;
 }
 
+/** Own keys only: a skill key such as "constructor" must not read Object.prototype. */
+const own = <T>(record: Record<string, T>, key: string): T | undefined =>
+  Object.hasOwn(record, key) ? record[key] : undefined;
+
 const levelOf = (verified: DashboardInput["verified"], skillKey: string): Level =>
-  verified[skillKey] ?? 0;
+  own(verified, skillKey) ?? 0;
 
 /**
  * FR-B20: 100 x sum(min(verified, target)) / sum(target), rounded down. Proven skills count,
@@ -64,7 +68,7 @@ export function findNextTopic(
   doneTopics: ReadonlySet<string>,
 ): NextTopic | null {
   for (const { skillKey, skillName } of items) {
-    const topics = outlines[skillKey];
+    const topics = own(outlines, skillKey);
     if (!topics) {
       return { skillKey, skillName, topic: null, topicNumber: null, topicCount: null };
     }
@@ -82,7 +86,7 @@ function toItem(
   gap: number | null,
   input: DashboardInput,
 ): DashboardPathItem {
-  const topics = input.outlines[skill.skillKey];
+  const topics = own(input.outlines, skill.skillKey);
   const topicsDone = topics ? topics.filter((t) => input.doneTopics.has(t)).length : 0;
   return {
     position,
@@ -119,7 +123,9 @@ export function buildDashboard(input: DashboardInput): DashboardView {
 
   const names = new Map(input.roleSkills.map((s) => [s.skillKey, s.skillName]));
   // Same order as the path builder (FR-B07); proven skills are not path items (FR-B03).
-  const ordered = orderPathItems(input.roleSkills, input.verified)
+  // An own key per role skill, so ordering.ts never reads an inherited Object.prototype value.
+  const levels = Object.fromEntries(input.roleSkills.map((s) => [s.skillKey, levelOf(input.verified, s.skillKey)]));
+  const ordered = orderPathItems(input.roleSkills, levels)
     .filter((item) => item.gap > 0)
     .map((item) => ({ skillKey: item.skillKey, skillName: names.get(item.skillKey) ?? item.skillKey, gap: item.gap }));
 
