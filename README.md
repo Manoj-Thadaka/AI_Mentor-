@@ -83,7 +83,8 @@ without API keys. Switch to `gemini` or `groq` with the matching key in `.env`.
 | Database | Scaffold | Six reversible migrations covering the 12 SRS tables plus proposed operational tables |
 | Seeds and flags | Complete | Seven role seed files, syllabus mapping, foundation skills, all Phase 2 settings off |
 | CI and docs | Complete | GitHub Actions (lint, tests, build, secret scan), CONTRIBUTING, SECURITY, product flow, architecture, API contract |
-| Business endpoints | Stubs | Quiz, onboarding persistence, path, lessons and admin CRUD return `501 NOT_IMPLEMENTED` |
+| Dashboard endpoints | Complete | `GET /learning/dashboard`, `GET /path`, `GET /path/:pathId`: role, verified and target levels, next topic, percent complete (FR-B17 to FR-B20) |
+| Business endpoints | Stubs | Quiz, onboarding persistence, path generation, lessons and admin CRUD return `501 NOT_IMPLEMENTED` |
 
 `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `docs/product-flow.md` and
 `ai_service/README.md` are the repository documents referenced by the SRS.
@@ -283,6 +284,14 @@ with a matching HTTP status (400, 401, 403, 404, 422, 429, 503).
 | Quiz | `POST /quiz/generate`, `POST /quiz/:quizId/submit`, `GET /quiz/:quizId/result` |
 | Path & dashboard | `POST /path/generate`, `GET /path`, `GET /path/:pathId` |
 | Content | `GET /path/:pathId/items/:itemId/outline`, `GET /path/:pathId/lessons/:lessonId`, `GET/POST /path/:pathId/lessons/:lessonId/check` |
+| Learning | `GET /learning/dashboard`, `POST /learning/topics/:progressId/complete` |
+
+The dashboard is a read model with no AI call. Percent complete is
+`floor(100 × Σ min(verified, target) / Σ target)` over the role's skills, so proven skills
+count and an unverified claim counts as 0. The next topic is the first unfinished topic of
+the first unfinished path item; an item with no outline yet is unfinished. A learner
+without a role sees "Not sure yet", a link to the role ranking and the Foundation path.
+Response types live in `packages/shared` (`DashboardView`, `PathSummary`).
 
 Quiz and check responses contain no answers before submission. Saved outlines and
 lessons are served without calling an AI provider.
