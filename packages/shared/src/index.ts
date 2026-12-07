@@ -79,8 +79,17 @@ export interface QuizResult {
   quizId: string;
   studentId: string;
   skillKey: string;
-  score: number;
-  verifiedLevel: Level;
+  score: number | null;
+  verifiedLevel: Level | null;
+}
+
+export interface TopicProgress {
+  progressId: string;
+  pathId: string;
+  skillKey: string;
+  topic: string;
+  topicOrder: number;
+  done: boolean;
 }
 
 export interface PathItem {

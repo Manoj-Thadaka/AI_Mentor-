@@ -62,24 +62,27 @@ afterAll(async () => {
   await closePool();
 });
 
-describe("onboarding form API", () => {
-  beforeEach((ctx) => {
-    if (!ready) ctx.skip();
+function itDb(name: string, fn: () => Promise<void>) {
+  it(name, async (ctx) => {
+    if (!ready) return ctx.skip();
+    await fn();
   });
+}
 
-  it("rejects requests without a token", async () => {
+describe("onboarding form API", () => {
+  itDb("rejects requests without a token", async () => {
     const res = await request(app).get("/api/v1/onboarding/form");
     expect(res.status).toBe(401);
   });
 
-  it("returns 404 before anything is saved", async () => {
+  itDb("returns 404 before anything is saved", async () => {
     const { auth } = await newLearner();
     const res = await request(app).get("/api/v1/onboarding/form").set("Authorization", auth);
     expect(res.status).toBe(404);
     expect(res.body.success).toBe(false);
   });
 
-  it("saves a valid form and reads it back", async () => {
+  itDb("saves a valid form and reads it back", async () => {
     const { auth } = await newLearner();
     const post = await request(app).post("/api/v1/onboarding/form").set("Authorization", auth).send(valid);
     expect(post.status).toBe(201);
@@ -100,7 +103,7 @@ describe("onboarding form API", () => {
     ]);
   });
 
-  it("rejects bad data with the standard error and saves nothing", async () => {
+  itDb("rejects bad data with the standard error and saves nothing", async () => {
     const { auth } = await newLearner();
     const bad = { ...valid, qualification: "", yearOfStudy: 0, skillClaims: [{ skillKey: "sql", claimedLevel: 5 }] };
     const post = await request(app).post("/api/v1/onboarding/form").set("Authorization", auth).send(bad);
@@ -110,7 +113,7 @@ describe("onboarding form API", () => {
     expect(get.status).toBe(404);
   });
 
-  it("rolls everything back when a skill key is unknown", async () => {
+  itDb("rolls everything back when a skill key is unknown", async () => {
     const { auth } = await newLearner();
     const post = await request(app)
       .post("/api/v1/onboarding/form")
@@ -122,7 +125,7 @@ describe("onboarding form API", () => {
     expect(get.status).toBe(404);
   });
 
-  it("rejects an unknown role", async () => {
+  itDb("rejects an unknown role", async () => {
     const { auth } = await newLearner();
     const post = await request(app)
       .post("/api/v1/onboarding/form")
@@ -131,7 +134,7 @@ describe("onboarding form API", () => {
     expect(post.status).toBe(400);
   });
 
-  it("accepts not_sure and stores no role", async () => {
+  itDb("accepts not_sure and stores no role", async () => {
     const { id, auth } = await newLearner();
     const post = await request(app)
       .post("/api/v1/onboarding/form")
@@ -144,7 +147,7 @@ describe("onboarding form API", () => {
     expect(get.body.data.targetRole).toBeNull();
   });
 
-  it("returns 409 when the profile already exists", async () => {
+  itDb("returns 409 when the profile already exists", async () => {
     const { auth } = await newLearner();
     await request(app).post("/api/v1/onboarding/form").set("Authorization", auth).send(valid);
     const again = await request(app).post("/api/v1/onboarding/form").set("Authorization", auth).send(valid);
@@ -152,7 +155,7 @@ describe("onboarding form API", () => {
     expect(again.body.error.code).toBe("PROFILE_EXISTS");
   });
 
-  it("PUT changes only the fields sent", async () => {
+  itDb("PUT changes only the fields sent", async () => {
     const { auth } = await newLearner();
     await request(app).post("/api/v1/onboarding/form").set("Authorization", auth).send(valid);
     const put = await request(app).put("/api/v1/onboarding/form").set("Authorization", auth).send({ yearOfStudy: 4 });
@@ -161,13 +164,13 @@ describe("onboarding form API", () => {
     expect(put.body.data.skillClaims).toHaveLength(2);
   });
 
-  it("PUT rejects an empty body", async () => {
+  itDb("PUT rejects an empty body", async () => {
     const { auth } = await newLearner();
     const put = await request(app).put("/api/v1/onboarding/form").set("Authorization", auth).send({});
     expect(put.status).toBe(400);
   });
 
-  it("PUT can start a profile only with qualification and year", async () => {
+  itDb("PUT can start a profile only with qualification and year", async () => {
     const { auth } = await newLearner();
     const missing = await request(app).put("/api/v1/onboarding/form").set("Authorization", auth).send({ targetRole: "not_sure" });
     expect(missing.status).toBe(400);
@@ -179,7 +182,7 @@ describe("onboarding form API", () => {
     expect(ok.body.data).toMatchObject({ qualification: "BCA", yearOfStudy: 1 });
   });
 
-  it("never overwrites a verified level", async () => {
+  itDb("never overwrites a verified level", async () => {
     const { id, auth } = await newLearner();
     await request(app).post("/api/v1/onboarding/form").set("Authorization", auth).send(valid);
     await query(
@@ -197,7 +200,7 @@ describe("onboarding form API", () => {
     expect(rows[0]).toEqual({ declared_level: 1, verified_level: 3 });
   });
 
-  it("keeps learners apart", async () => {
+  itDb("keeps learners apart", async () => {
     const a = await newLearner();
     const b = await newLearner();
     await request(app).post("/api/v1/onboarding/form").set("Authorization", a.auth).send(valid);
@@ -205,7 +208,7 @@ describe("onboarding form API", () => {
     expect(get.status).toBe(404);
   });
 
-  it("saves once for a repeated Idempotency-Key within 5 seconds", async () => {
+  itDb("saves once for a repeated Idempotency-Key within 5 seconds", async () => {
     const { id, auth } = await newLearner();
     const send = () =>
       request(app).post("/api/v1/onboarding/form").set("Authorization", auth).set("Idempotency-Key", "same-key").send(valid);
