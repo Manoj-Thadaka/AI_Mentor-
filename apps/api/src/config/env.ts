@@ -26,6 +26,9 @@ export const env = {
   aiServiceUrl: process.env.AI_SERVICE_URL ?? "http://localhost:8000",
   /** Same variable and default as the AI service; part of every outline and lesson cache key (DT-04, DT-05). */
   promptVersion: process.env.PROMPT_VERSION ?? "v1",
+  openAiApiKey: process.env.OPENAI_API_KEY ?? "",
+  openAiTtsModel: process.env.OPENAI_TTS_MODEL ?? "gpt-4o-mini-tts",
+  openAiTtsVoice: process.env.OPENAI_TTS_VOICE ?? "onyx",
   featureFlagsPath:
     process.env.FEATURE_FLAGS_PATH ??
     path.join(repoRoot, "config", "feature-flags.json"),

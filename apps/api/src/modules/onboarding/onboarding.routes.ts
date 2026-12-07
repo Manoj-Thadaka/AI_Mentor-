@@ -1,4 +1,4 @@
-import { Router } from "express";
+﻿import { Router } from "express";
 import { requireAuth } from "../../middleware/auth";
 import { idempotent } from "../../middleware/idempotency";
 import { validateBody } from "../../middleware/validate";
@@ -6,7 +6,6 @@ import { onboardingSchema, onboardingUpdateSchema } from "./onboarding.schema";
 import { createForm, getForm, updateForm } from "./onboarding.service";
 
 export const onboardingRouter = Router();
-
 onboardingRouter.use(requireAuth);
 
 // SRS 6.5.1. The learner is always taken from the token, never from the request body.
@@ -35,3 +34,4 @@ onboardingRouter.put(
     body: { success: true, data: await updateForm(req.claims!.sub, res.locals.body) },
   })),
 );
+
