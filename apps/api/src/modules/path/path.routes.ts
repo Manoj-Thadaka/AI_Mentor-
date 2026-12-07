@@ -1,6 +1,6 @@
 ﻿import { Router, type NextFunction, type Request, type Response } from "express";
 import { z } from "zod";
-import { notFound } from "../../errors";
+import { notFound, notImplemented } from "../../errors";
 import { requireAuth } from "../../middleware/auth";
 import { aiLimit } from "../../middleware/aiLimit";
 import { listPathsHandler, pathDashboardHandler } from "../dashboard/dashboard.routes";

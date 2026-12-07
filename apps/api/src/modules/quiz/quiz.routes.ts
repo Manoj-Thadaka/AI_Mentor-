@@ -1,6 +1,7 @@
 ﻿import { Router, type NextFunction, type Request, type Response } from "express";
 import type { Level } from "@ai-mentor/shared";
 import { z } from "zod";
+import { notImplemented } from "../../errors";
 import { requireAuth } from "../../middleware/auth";
 import { aiLimit } from "../../middleware/aiLimit";
 
