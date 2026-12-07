@@ -12,7 +12,7 @@ const fixturesDir = path.resolve(
 );
 
 describe("role seed files (DT-02)", () => {
-    it("rejects target level 2.5", () => {
+  it("rejects target level 2.5", () => {
     expect(() =>
       validateSeed({
         role: "Broken",
@@ -20,7 +20,8 @@ describe("role seed files (DT-02)", () => {
       }),
     ).toThrow(/target level/i);
   });
-    it('rejects target level "2" as a string', () => {
+
+  it('rejects target level "2" as a string', () => {
     expect(() =>
       validateSeed({
         role: "Broken",
@@ -28,7 +29,8 @@ describe("role seed files (DT-02)", () => {
       }),
     ).toThrow(/target level/i);
   });
-    it("rejects a skill that lists itself as a prerequisite", () => {
+
+  it("rejects a skill that lists itself as a prerequisite", () => {
     expect(() =>
       validateSeed({
         role: "Broken",
@@ -36,10 +38,12 @@ describe("role seed files (DT-02)", () => {
       }),
     ).toThrow(/loop/i);
   });
-    it("rejects an empty skills list", () => {
+
+  it("rejects an empty skills list", () => {
     expect(() => validateSeed({ role: "Broken", skills: [] })).toThrow(/at least one skill/i);
   });
-    it("rejects prerequisites that are not an array", () => {
+
+  it("rejects prerequisites that are not an array", () => {
     expect(() =>
       validateSeed({
         role: "Broken",
@@ -47,7 +51,8 @@ describe("role seed files (DT-02)", () => {
       }),
     ).toThrow(/prerequisites/i);
   });
-    it.each(["Python", "data analysis"])("rejects invalid skill key: %s", (skillKey) => {
+
+  it.each(["Python", "data analysis"])("rejects invalid skill key: %s", (skillKey) => {
     expect(() =>
       validateSeed({
         role: "Broken",
@@ -55,6 +60,7 @@ describe("role seed files (DT-02)", () => {
       }),
     ).toThrow(/skill key format/i);
   });
+
   it("loads all seven Phase 1 roles", () => {
     const roles = loadRoleSeeds();
     expect(roles).toHaveLength(7);
@@ -91,13 +97,23 @@ describe("role seed files (DT-02)", () => {
     "missing-field",
   ])("rejects the entire %s fixture", (fixture) => {
     const directory = path.join(fixturesDir, "bad", fixture);
-
     expect(() => loadRoleSeeds(directory)).toThrow();
   });
 
   it("rejects duplicate role names across files", () => {
     const directory = path.join(fixturesDir, "bad", "duplicate-role");
-
     expect(() => loadRoleSeeds(directory)).toThrow(/duplicate role/i);
+  });
+
+  it("rejects a non-string role name", () => {
+    expect(() =>
+      validateSeed({ role: 123, skills: [] }),
+    ).toThrow(/non-empty 'role' string/i);
+  });
+
+  it("rejects a whitespace-only role name", () => {
+    expect(() =>
+      validateSeed({ role: "   ", skills: [] }),
+    ).toThrow(/non-empty 'role' string/i);
   });
 });
