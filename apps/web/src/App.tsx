@@ -7,14 +7,16 @@ import { LoginPage } from "./pages/LoginPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { OnboardingPage } from "./pages/OnboardingPage";
 import { QuizPage } from "./pages/QuizPage";
+import { RegisterPage } from "./pages/RegisterPage";
 import { RolesPage } from "./pages/RolesPage";
 
 export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<RolesPage />} />
+        <Route index element={<ProtectedRoute><RolesPage /></ProtectedRoute>} />
         <Route path="login" element={<LoginPage />} />
+        <Route path="register" element={<RegisterPage />} />
         <Route path="onboarding" element={<ProtectedRoute><OnboardingPage /></ProtectedRoute>} />
         <Route path="roles" element={<ProtectedRoute><RolesPage /></ProtectedRoute>} />
         <Route path="quiz/:quizId" element={<ProtectedRoute><QuizPage /></ProtectedRoute>} />
