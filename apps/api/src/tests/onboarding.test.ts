@@ -1,6 +1,6 @@
 import jwt from "jsonwebtoken";
 import request from "supertest";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "../app";
 import { env } from "../config/env";
 import { closePool, query } from "../db/pool";
@@ -52,6 +52,11 @@ const valid = {
   ],
 };
 
+beforeAll(async () => {
+  ready = await databaseReady();
+  if (!ready) console.warn("[onboarding tests] database not migrated and seeded: skipping");
+});
+
 afterAll(async () => {
   if (ready && created.length > 0) await query("DELETE FROM users WHERE user_id = ANY($1::uuid[])", [created]);
   await closePool();
@@ -65,11 +70,6 @@ function itDb(name: string, fn: () => Promise<void>) {
 }
 
 describe("onboarding form API", () => {
-  beforeAll(async () => {
-    ready = await databaseReady();
-    if (!ready) console.warn("[onboarding tests] database not migrated and seeded: skipping");
-  });
-
   itDb("rejects requests without a token", async () => {
     const res = await request(app).get("/api/v1/onboarding/form");
     expect(res.status).toBe(401);
