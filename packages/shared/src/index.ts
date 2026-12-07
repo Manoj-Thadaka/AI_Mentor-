@@ -97,6 +97,64 @@ export interface LearningPath {
   items: PathItem[];
 }
 
+/** One role skill on the dashboard (FR-B18). An unverified claim shows level 0. */
+export interface DashboardSkill {
+  skillKey: string;
+  skillName: string;
+  verifiedLevel: Level;
+  /** Null for an undecided learner's Foundation skills, which have no role target. */
+  targetLevel: Level | null;
+  proven: boolean;
+}
+
+/** One path item on the dashboard, in path order. */
+export interface DashboardPathItem {
+  position: number;
+  skillKey: string;
+  skillName: string;
+  /** Null on the Foundation path of an undecided learner. */
+  gap: number | null;
+  /** Every topic in the item's outline is done; false while there is no outline (FR-B19). */
+  finished: boolean;
+  topicsDone: number;
+  /** Null until the item's outline is generated. */
+  topicsTotal: number | null;
+}
+
+/** First unfinished topic of the first unfinished path item (FR-B19). */
+export interface NextTopic {
+  skillKey: string;
+  skillName: string;
+  /** Null when the item has no outline yet: opening the item generates it. */
+  topic: string | null;
+  topicNumber: number | null;
+  topicCount: number | null;
+}
+
+/** GET /learning/dashboard and GET /path/:pathId (FR-B17 to FR-B20). */
+export interface DashboardView {
+  pathId: string | null;
+  roleId: string | null;
+  /** Target role name, or "Not sure yet" (FR-B17). */
+  role: string;
+  /** Link to the role ranking for an undecided learner, otherwise null (FR-B17). */
+  roleRankingLink: string | null;
+  skills: DashboardSkill[];
+  items: DashboardPathItem[];
+  /** Null when every path item is finished. */
+  nextTopic: NextTopic | null;
+  /** 0 to 100, rounded down; null without a role (FR-B20). */
+  percentComplete: number | null;
+}
+
+/** GET /path: one entry per path of the learner, newest first. */
+export interface PathSummary {
+  pathId: string;
+  roleId: string;
+  role: string;
+  createdAt: string;
+}
+
 export interface TopicOutline {
   outlineId: string;
   skillKey: string;
