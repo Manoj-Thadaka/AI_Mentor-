@@ -26,6 +26,7 @@ export async function migrate(direction: "up" | "down" = "up"): Promise<void> {
   }
 }
 
+// Plain string: "seed-only" is a valid argument too, and the narrow cast broke `npm run lint` (TS2367).
 const requested: string | undefined = process.argv[2];
 if (requested !== "seed-only") {
   migrate(requested === "down" ? "down" : "up")
