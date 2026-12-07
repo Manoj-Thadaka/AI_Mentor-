@@ -26,7 +26,7 @@ const suggestions = [
 
 export function TutorCard({ skillKey, level, topic, language = "en", onLanguageChange, onCaption, compact = true }: TutorProps) {
   const [messages, setMessages] = useState<Message[]>([
-    { role: "tutor", text: "Hi! I’m your EduGenie tutor. Ask me about your current lesson and I’ll explain it step by step." },
+    { role: "tutor", text: "Hi! I’m your AI Tutor tutor. Ask me about your current lesson and I’ll explain it step by step." },
   ]);
   const [input, setInput] = useState("");
   const [error, setError] = useState("");

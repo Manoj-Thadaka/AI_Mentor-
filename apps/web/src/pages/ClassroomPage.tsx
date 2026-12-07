@@ -33,7 +33,7 @@ export function ClassroomPage() {
   const [language, setLanguage] = useState<TutorLanguage>("en");
   const [caption, setCaption] = useState("Ask a question to start the live session. Captions will appear here.");
   const [messages, setMessages] = useState<Message[]>([
-    { id: "m0", role: "tutor", text: "Welcome to the EduGenie classroom. I can explain your current topic, answer doubts, and slow down whenever you need.", time: now() },
+    { id: "m0", role: "tutor", text: "Welcome to the AI Tutor classroom. I can explain your current topic, answer doubts, and slow down whenever you need.", time: now() },
   ]);
   const [input, setInput] = useState("");
   const [micOn, setMicOn] = useState(false);
@@ -240,7 +240,7 @@ export function ClassroomPage() {
               )}
               <div className="class-stage__nameplate">
                 <strong>{educators[persona].name}</strong>
-                <span>Original EduGenie educator · {educators[persona].note.toLowerCase()}</span>
+                <span>Original AI Tutor educator · {educators[persona].note.toLowerCase()}</span>
               </div>
             </div>
 
@@ -313,7 +313,7 @@ export function ClassroomPage() {
               </label>
             </div>
             <p className="muted setup-note">
-              Voice profile: <strong>EduGenie original Indian male educator</strong> (warm, deep-mid, Hindi/Indian English, mentor tone). Browser TTS uses the closest installed voice; connect a TTS provider for full studio quality. No real-person imitation.
+              Voice profile: <strong>AI Tutor original Indian male educator</strong> (warm, deep-mid, Hindi/Indian English, mentor tone). Browser TTS uses the closest installed voice; connect a TTS provider for full studio quality. No real-person imitation.
             </p>
             <div style={{marginTop:'.75rem'}}>
               <audio controls preload="metadata" src="/audio/tutor-sample.mp3" style={{width:'100%'}}>

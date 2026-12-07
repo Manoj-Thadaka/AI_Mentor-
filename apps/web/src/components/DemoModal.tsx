@@ -51,7 +51,7 @@ export function DemoModal({ open, onClose }: { open: boolean; onClose: () => voi
           <p className="demo-modal__eyebrow">LIVE VOICE DEMO</p>
           <h2 id="demo-title">Meet your <span>AI educator</span></h2>
           <p>
-            Modi is an original EduGenie mentor persona. This clip is the reference voice
+            Modi is an original AI Tutor mentor persona. This clip is the reference voice
             direction; live replies use your browser voice until a licensed voice provider is connected.
           </p>
 

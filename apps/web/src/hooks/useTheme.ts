@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 export type Theme = "dark" | "light";
 const KEY = "ai-mentor.theme";
-const EVENT = "edugenie:theme";
+const EVENT = "ai-tutor:theme";
 
 function readTheme(): Theme {
   try {

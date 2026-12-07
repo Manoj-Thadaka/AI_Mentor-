@@ -40,7 +40,7 @@ export function MarketingLayout() {
             <Link to="/login">Sign in</Link>
             <Link to="/register">Create account</Link>
           </nav>
-          <p className="site-footer__meta">EduGenie · Personalized AI learning · Built for real progress.</p>
+          <p className="site-footer__meta">AI Tutor · Personalized AI learning · Built for real progress.</p>
         </div>
       </footer>
     </div>

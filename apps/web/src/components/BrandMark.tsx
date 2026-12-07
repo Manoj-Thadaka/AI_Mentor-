@@ -1,7 +1,7 @@
 import { useId } from "react";
 
 /**
- * EduGenie coral cube. An isometric graduation box built from the same warm
+ * AI Tutor coral cube. An isometric graduation box built from the same warm
  * palette as the product, so it works on dark and light surfaces.
  */
 export function BrandMark({ className = "" }: { className?: string }) {

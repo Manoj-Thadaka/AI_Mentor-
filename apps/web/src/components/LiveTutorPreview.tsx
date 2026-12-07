@@ -176,7 +176,7 @@ export function LiveTutorPreview({ skillKey, level, topic, studentName }: Props)
 
         {captions && (
           <div className={`live-tutor__bubble is-${role}`} role="status" aria-live="polite" title={bubble}>
-            <span>{role === "you" ? "You" : role === "system" ? "EduGenie" : "Modi"}</span>
+            <span>{role === "you" ? "You" : role === "system" ? "AI Tutor" : "Modi"}</span>
             <p>{bubble}</p>
           </div>
         )}

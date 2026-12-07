@@ -1,5 +1,5 @@
 ﻿/* ============================================================
-   EduGenie â€” Final UI UX reference match
+   AI Tutor â€” Final UI UX reference match
    Warm charcoal base + coral accent + champagne highlights
    ============================================================ */
 
@@ -842,7 +842,7 @@ code { font-family: ui-monospace, Consolas, monospace; }
 @media (max-width: 820px) { .lesson-grid { grid-template-columns: 1fr; } .lesson-grid .class-side { grid-template-columns: 1fr; } }
 
 /* ============================================================
-   EduGenie premium visual system (reference-driven)
+   AI Tutor premium visual system (reference-driven)
    ============================================================ */
 :root {
   --shadow: 0 24px 70px rgba(0,0,0,.28);

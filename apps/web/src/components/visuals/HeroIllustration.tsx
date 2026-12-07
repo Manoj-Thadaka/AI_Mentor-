@@ -3,7 +3,7 @@ import { useId } from "react";
 /**
  * Original native-SVG hero asset: three hardcover books, a floating
  * graduation cap and a glowing AI processor. Every surface is drawn from the
- * EduGenie palette so it survives both themes without a bitmap fallback.
+ * AI Tutor palette so it survives both themes without a bitmap fallback.
  */
 export function HeroIllustration({ compact = false, className = "" }: { compact?: boolean; className?: string }) {
   const raw = useId();
