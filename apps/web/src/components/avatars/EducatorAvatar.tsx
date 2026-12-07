@@ -6,8 +6,8 @@ export type AvatarState =
   | "smiling" | "confused" | "emphasizing" | "waiting";
 
 export const educators: Record<EducatorId, { name: string; subject: string; note: string }> = {
-  aarav: { name: "Modi", subject: "Data, cloud & product engineering", note: "Original EduGenie AI educator persona" },
-  meera: { name: "Meera Iyer", subject: "Programming, analytics & career skills", note: "Original EduGenie AI educator persona" },
+  aarav: { name: "Modi", subject: "Data, cloud & product engineering", note: "Original AI Tutor educator persona" },
+  meera: { name: "Meera Iyer", subject: "Programming, analytics & career skills", note: "Original AI Tutor educator persona" },
 };
 
 /**
@@ -35,7 +35,7 @@ export function EducatorAvatar({
       className={`edu-avatar edu-avatar--${persona} is-${state} ${className}`}
       viewBox="0 0 360 440"
       role="img"
-      aria-label={`${educators[persona].name}, animated EduGenie educator, ${state}`}
+      aria-label={`${educators[persona].name}, animated AI Tutor educator, ${state}`}
     >
       <defs>
         <linearGradient id={id("skin")} x1=".18" y1=".05" x2=".9" y2="1">

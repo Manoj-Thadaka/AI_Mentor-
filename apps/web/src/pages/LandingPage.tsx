@@ -74,7 +74,7 @@ export function LandingPage() {
               <span className="hero__accent">LEARN WHAT'S<br />NEXT.</span>
             </h1>
             <p className="hero__lead">
-              EduGenie turns your real skills into a personalized learning journey — with AI-generated
+              AI Tutor turns your real skills into a personalized learning journey — with AI-generated
               lessons, honest progress, and a live tutor that explains the moment you get stuck.
             </p>
             <div className="hero__actions">
@@ -141,7 +141,7 @@ export function LandingPage() {
         <div className="section__head" data-reveal>
           <p className="eyebrow"><span className="eyebrow__bar" /> PRODUCT PREVIEW</p>
           <h2>A DASHBOARD THAT FEELS<br />AS SMART AS IT LOOKS.</h2>
-          <p>EduGenie brings your path, progress, quizzes, and tutor into one calm workspace. Every card reflects real learner data.</p>
+          <p>AI Tutor brings your path, progress, quizzes, and tutor into one calm workspace. Every card reflects real learner data.</p>
         </div>
         <div className="showcase-grid">
           <article className="showcase-card showcase-card--wide" data-reveal>
@@ -315,9 +315,9 @@ export function LandingPage() {
           <div className="tutorShow__copy" data-reveal>
             <p className="eyebrow"><span className="eyebrow__bar" /> AI TUTOR & CLASSROOM</p>
             <h2>AN EDUCATOR THAT<br />ACTUALLY RESPONDS.</h2>
-            <p>EduGenie’s tutor is connected to your real lesson context. Ask by text or voice, get a clear explanation, and keep the conversation going.</p>
+            <p>AI Tutor’s tutor is connected to your real lesson context. Ask by text or voice, get a clear explanation, and keep the conversation going.</p>
             <ul className="benefit-list">
-              <li><Check size={16} /> Real AI answers through the EduGenie tutor API</li>
+              <li><Check size={16} /> Real AI answers through the AI Tutor tutor API</li>
               <li><Check size={16} /> Animated educator with speaking/listening/thinking states</li>
               <li><Check size={16} /> Voice input and spoken replies in supported browsers</li>
               <li><Check size={16} /> Whiteboard, captions, notes, and interruption controls</li>
@@ -379,7 +379,7 @@ export function LandingPage() {
         </div>
         <div className="faq-list">
           {[
-            ["How does EduGenie decide my level?", "You rate your skills, then a short quiz confirms them. Six correct out of ten keeps your claimed level; a lower score finds the right starting point with a re-test."],
+            ["How does AI Tutor decide my level?", "You rate your skills, then a short quiz confirms them. Six correct out of ten keeps your claimed level; a lower score finds the right starting point with a re-test."],
             ["Does the AI decide my career path?", "No. Gaps, path order and role fit are calculated in code from your verified skills and seed files. AI only writes questions, outlines and lessons."],
             ["What happens to my saved work?", "Outlines and lessons are stored per skill, level and prompt version. Reopening them never calls the AI provider again."],
             ["Can I change career direction later?", "Yes. Verified skills carry over and the gaps and path are rebuilt for the new role."],

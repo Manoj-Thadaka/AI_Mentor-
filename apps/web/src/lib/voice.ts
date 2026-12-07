@@ -1,5 +1,5 @@
 /**
- * Voice layer for EduGenie tutor.
+ * Voice layer for AI Tutor.
  * Browser SpeechRecognition/SpeechSynthesis are the built-in fallback.
  * The MASTER_VOICE_PROFILE is the canonical spec for a real TTS provider
  * (Azure/ElevenLabs/Google/OpenAI TTS etc.) when credentials are configured.
@@ -10,7 +10,7 @@ export type TutorLanguage = "en" | "hi" | "hinglish";
 export const localeFor = (language: TutorLanguage) => (language === "hi" ? "hi-IN" : "en-IN");
 
 export const MASTER_VOICE_PROFILE = {
-  id: "edugenie-mentor-v1",
+  id: "ai-tutor-mentor-v1",
   identity: "Original ultra-realistic mature Indian male educator (55-65), not an imitation of any real person.",
   target: { pitchHz: "105-135", rate: 0.92, pitch: 0.9, volume: 1 },
   languages: ["hi-IN", "en-IN"],
@@ -163,7 +163,7 @@ export const TextToSpeechService = {
     let audio: HTMLAudioElement | null = null;
 
     void (async () => {
-      // Prefer server TTS (OpenAI/provider) for the configured EduGenie mentor voice.
+      // Prefer server TTS (OpenAI/provider) for the configured AI Tutor mentor voice.
       const serverAudio = await speakViaServer(clean, options.language);
       if (cancelled) return;
       if (serverAudio) {

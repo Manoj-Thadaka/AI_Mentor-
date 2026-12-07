@@ -107,10 +107,10 @@ export function AppLayout() {
     <div className="dash-shell">
       <aside className={`dash-sidebar${drawer ? " is-open" : ""}`}>
         <div className="dash-sidebar__head">
-          <Link to="/" className="brand brand--sidebar" aria-label="EduGenie home">
+          <Link to="/" className="brand brand--sidebar" aria-label="AI Tutor home">
             <span className="brand-mark" aria-hidden="true"><BrandMark /></span>
             <span className="brand-text">
-              <span className="brand-word">EduGenie</span>
+              <span className="brand-word">AI Tutor</span>
               <span className="brand-tagline">Learn · Practice · Grow</span>
             </span>
           </Link>
