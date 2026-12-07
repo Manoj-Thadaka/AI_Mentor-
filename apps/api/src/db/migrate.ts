@@ -248,3 +248,4 @@ if (isCliEntrypoint()) {
     process.exitCode = 1;
   });
 }
+
