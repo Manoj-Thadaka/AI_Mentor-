@@ -8,7 +8,7 @@ import { isFirebaseConfigured } from "../lib/firebase";
 
 /** Sign in with email/password or Google (SRS 2.2, FR-A01). */
 export function LoginPage() {
-  const { isAuthenticated, signInWithEmail, signInWithGoogle } = useAuth();
+  const { isAuthenticated, isCheckingSession, signInWithEmail, signInWithGoogle } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const fromPath = (location.state as { from?: string } | null)?.from;
@@ -17,6 +17,14 @@ export function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState<"email" | "google" | null>(null);
+
+  if (isCheckingSession) {
+    return (
+      <section className="card auth-card" role="status" aria-live="polite">
+        Checking your session...
+      </section>
+    );
+  }
 
   if (isAuthenticated) {
     return <Navigate to="/roles" replace />;

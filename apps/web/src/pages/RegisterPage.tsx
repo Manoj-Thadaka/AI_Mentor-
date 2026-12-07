@@ -7,7 +7,7 @@ import { resolvePostAuthPath, validateStrongPassword } from "../lib/authFlow";
 import { isFirebaseConfigured } from "../lib/firebase";
 
 export function RegisterPage() {
-  const { isAuthenticated, registerWithEmail, signInWithGoogle } = useAuth();
+  const { isAuthenticated, isCheckingSession, registerWithEmail, signInWithGoogle } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const fromPath = (location.state as { from?: string } | null)?.from;
@@ -19,6 +19,14 @@ export function RegisterPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState<"email" | "google" | null>(null);
+
+  if (isCheckingSession) {
+    return (
+      <section className="card auth-card" role="status" aria-live="polite">
+        Checking your session...
+      </section>
+    );
+  }
 
   if (isAuthenticated) {
     return <Navigate to="/roles" replace />;
