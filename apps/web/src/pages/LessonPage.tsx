@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import type { Lesson } from "@ai-mentor/shared";
+import type { Lesson, TopicOutline } from "@ai-mentor/shared";
 import { apiFetch } from "../api/client";
 import { useDashboard } from "../api/queries";
 import { AsyncState } from "../components/AsyncState";
@@ -15,6 +15,7 @@ import {
 import { previewCheck, previewLesson, previewScore } from "../lib/lessonPreview";
 
 interface LoadedLesson { lesson: Lesson; preview: boolean }
+interface LoadedOutline { outline: TopicOutline; preview: boolean }
 
 /** Plain-text lesson content: blank lines split paragraphs; "•", "-" and "1." lines become lists. */
 function LessonText({ text }: { text: string }) {
@@ -76,7 +77,7 @@ function useCountdown(seconds: number | undefined): number {
 
 export function LessonPage() {
   const { pathId, lessonId = "" } = useParams();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const topic = params.get("topic") ?? undefined;
   const client = useQueryClient();
   const dash = useDashboard(pathId);
@@ -95,27 +96,59 @@ export function LessonPage() {
   const [bookmarked, setBookmarked] = useState(() => safeGet(`bookmark:${lessonId}`) === "1");
 
   const skillLevel = dash.data?.skills.find((skill) => skill.skillKey === lessonId)?.verifiedLevel;
-  const lessonQuery = useQuery<LoadedLesson>({
-    queryKey: ["lesson", pathId, lessonId, topic, skillLevel],
-    enabled: !dash.isPending, // wait for the learner's level so the lesson is requested once (AI calls are rate limited)
+  const outlineQuery = useQuery<LoadedOutline>({
+    queryKey: ["lesson-outline", pathId, lessonId, skillLevel],
+    enabled: !dash.isPending && !!pathId && !!lessonId,
     retry: false,
     queryFn: async () => {
-      const path = `/path/${pathId}/lessons/${encodeURIComponent(lessonId)}${buildLessonQuery(lessonId, topic, skillLevel)}`;
+      try {
+        const outline = await apiFetch<TopicOutline>(
+          `/path/${pathId}/items/${encodeURIComponent(lessonId)}/outline${buildLessonQuery(lessonId, undefined, skillLevel)}`,
+        );
+        if (!Array.isArray(outline?.topics) || outline.topics.length < 1) {
+          throw new Error("The lesson outline is empty. Please try again.");
+        }
+        return { outline, preview: false };
+      } catch (cause) {
+        if (isNotImplemented(cause)) {
+          return {
+            outline: {
+              outlineId: `preview-outline-${lessonId}`,
+              skillKey: lessonId,
+              verifiedLevel: (skillLevel ?? 1) as TopicOutline["verifiedLevel"],
+              topics: ["Introduction", "Core concepts", "Practical examples", "Practice and application"],
+              promptVersion: "preview",
+            },
+            preview: true,
+          };
+        }
+        throw cause;
+      }
+    },
+  });
+  const selectedTopic = topic ?? outlineQuery.data?.outline.topics[0];
+  const lessonQuery = useQuery<LoadedLesson>({
+    queryKey: ["lesson", pathId, lessonId, selectedTopic, skillLevel],
+    enabled: !!outlineQuery.data && !!selectedTopic,
+    retry: false,
+    queryFn: async () => {
+      const path = `/path/${pathId}/lessons/${encodeURIComponent(lessonId)}${buildLessonQuery(lessonId, selectedTopic, skillLevel)}`;
       try {
         const lesson = await apiFetch<Lesson>(path);
         if (!isCompleteLesson(lesson?.content)) throw new Error("This lesson is missing one of its five parts.");
         return { lesson, preview: false };
       } catch (cause) {
-        if (isNotImplemented(cause)) return { lesson: previewLesson(lessonId, topic), preview: true };
+        if (isNotImplemented(cause)) return { lesson: previewLesson(lessonId, selectedTopic), preview: true };
         throw cause;
       }
     },
   });
 
   const loaded = lessonQuery.data;
-  const preview = loaded?.preview ?? false;
+  const preview = (loaded?.preview ?? false) || (outlineQuery.data?.preview ?? false);
+  const outlineError = outlineQuery.error ? describeLessonError(outlineQuery.error) : null;
   const lessonError = lessonQuery.error ? describeLessonError(lessonQuery.error) : null;
-  const lessonWait = useCountdown(lessonError?.retryAfterSeconds);
+  const lessonWait = useCountdown((outlineError ?? lessonError)?.retryAfterSeconds);
   const actionWait = useCountdown(actionError?.retryAfterSeconds);
 
   useEffect(() => { setNote(safeGet(`note:${lessonId}`)); setBookmarked(safeGet(`bookmark:${lessonId}`) === "1"); }, [lessonId]);
@@ -138,7 +171,7 @@ export function LessonPage() {
   const startCheck = useMutation({
     mutationFn: async (): Promise<CheckDelivery> => {
       if (preview) return previewCheck();
-      const query = buildLessonQuery(lessonId, loaded?.lesson.topic ?? topic, skillLevel);
+      const query = buildLessonQuery(lessonId, loaded?.lesson.topic ?? selectedTopic, skillLevel);
       return apiFetch<CheckDelivery>(`/path/${pathId}/lessons/${encodeURIComponent(lessonId)}/check${query}`);
     },
     onSuccess: (delivery) => {
@@ -306,6 +339,21 @@ export function LessonPage() {
       <div className="lp-layout">
         <aside className="lp-outline surface" aria-label="Lesson outline">
           <p className="surface__label"><Book size={15} /> Lesson outline</p>
+          {outlineQuery.data && (
+            <>
+              <p className="surface__label lp-modules-label">Topics</p>
+              <ol className="lp-modules lp-topic-list">
+                {outlineQuery.data.outline.topics.map((topicName) => (
+                  <li key={topicName} className={topicName === selectedTopic ? "is-current" : ""}>
+                    <button type="button" onClick={() => setParams({ topic: topicName })} aria-current={topicName === selectedTopic ? "page" : undefined}>
+                      <span>{topicName}</span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
+          <p className="surface__label lp-modules-label">Lesson parts</p>
           <ol className="lp-steps">
             {stepsMeta.map(({ id, label }) => {
               const done = id < CHECK_STEP ? visited.has(id) && id !== step : passed;
@@ -338,7 +386,8 @@ export function LessonPage() {
         </aside>
 
         <main className="lp-stage surface" ref={stage} tabIndex={-1} aria-labelledby="lp-step-title">
-          <AsyncState loading={lessonQuery.isPending} error={lessonError ? null : lessonQuery.error} onRetry={() => void lessonQuery.refetch()}>
+          <AsyncState loading={outlineQuery.isPending || lessonQuery.isPending} error={outlineError || lessonError ? null : (outlineQuery.error ?? lessonQuery.error)} onRetry={() => void (outlineQuery.error ? outlineQuery.refetch() : lessonQuery.refetch())}>
+            {outlineError && !outlineQuery.data && <ErrorNotice error={outlineError} waiting={lessonWait} onRetry={() => void outlineQuery.refetch()} />}
             {lessonError && !loaded && <ErrorNotice error={lessonError} waiting={lessonWait} onRetry={() => void lessonQuery.refetch()} />}
             {loaded && (
               <>
