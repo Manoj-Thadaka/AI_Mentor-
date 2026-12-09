@@ -269,7 +269,7 @@ code, not reproduced)*.
 Note for the team: two migrations share the number `007` (`007_auth.sql`,
 `007_auth_columns.sql`) and two share `008` (`008_phase1_schema_fixes.sql`,
 `008_workflow.sql`). They apply cleanly in file-name order, but the next new migration
-should be numbered `010`.
+needs the next free number (open PR #14 already adds `010`).
 
 ## Rules to keep
 
