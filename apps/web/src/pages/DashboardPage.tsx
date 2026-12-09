@@ -195,8 +195,10 @@ export function DashboardPage() {
 
   const next = data?.nextTopic;
   const currentSkill = data?.skills.find((skill) => skill.skillKey === next?.skillKey);
-  const lessonHref = next
-    ? `/path/${data!.pathId ?? "current"}/lessons/${encodeURIComponent(next.skillKey)}${next.topic ? `?topic=${encodeURIComponent(next.topic)}` : ""}`
+  // Foundation dashboard data has no persisted pathId; learners must choose a role
+  // before opening a path-scoped lesson route.
+  const lessonHref = next && data?.pathId
+    ? `/path/${data.pathId}/lessons/${encodeURIComponent(next.skillKey)}${next.topic ? `?topic=${encodeURIComponent(next.topic)}` : ""}`
     : "/roles";
   const accuracy = history.length ? Math.round(history.reduce((sum, attempt) => sum + (attempt.score / attempt.questionCount), 0) / history.length * 100) : 0;
   const recentScores = history.slice(0, 7).map((attempt) => Math.round((attempt.score / attempt.questionCount) * 100)).reverse();
