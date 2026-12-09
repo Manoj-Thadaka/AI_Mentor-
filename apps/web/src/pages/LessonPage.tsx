@@ -207,7 +207,7 @@ export function LessonPage() {
             <div className="lp-score"><strong>{outcome.score}</strong><span>/ {outcome.questionCount}</span></div>
             <div>
               <p>{feedback.body}</p>
-              {passed && <p className="lp-result__note"><Check size={14} /> Progress saved to your path.</p>}
+              {passed && !preview && <p className="lp-result__note"><Check size={14} /> Progress saved to your path.</p>}
             </div>
           </div>
           <div className="lp-actions">
