@@ -157,7 +157,7 @@ Expected output, one line per file and then `[migrate] done`:
 [migrate] done
 ```
 
-Never edit migrations `001`-`006`. New migrations start at `010`, are additive, and need a
+Never edit migrations `001`-`006`. New migrations take the next free number (check `db/migrations/`; open PR #14 already adds `010`), are additive, and need a
 `-- +down` section.
 
 ## 10. Seed the database
