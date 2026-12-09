@@ -77,6 +77,12 @@ function useCountdown(seconds: number | undefined): number {
 
 export function LessonPage() {
   const { pathId, lessonId = "" } = useParams();
+  // Remount lesson-local state when the learner changes lessons. This prevents
+  // the previous lesson's note/bookmark from being written under the new key.
+  return <LessonPageContent key={String(pathId ?? "") + ":" + lessonId} pathId={pathId} lessonId={lessonId} />;
+}
+
+function LessonPageContent({ pathId, lessonId }: { pathId: string | undefined; lessonId: string }) {
   const [params, setParams] = useSearchParams();
   const topic = params.get("topic") ?? undefined;
   const client = useQueryClient();
@@ -128,7 +134,9 @@ export function LessonPage() {
       }
     },
   });
-  const selectedTopic = topic ?? outlineQuery.data?.outline.topics[0];
+  const selectedTopic = outlineQuery.data?.outline.topics.includes(topic ?? "")
+    ? topic
+    : outlineQuery.data?.outline.topics[0];
   const lessonQuery = useQuery<LoadedLesson>({
     queryKey: ["lesson", pathId, lessonId, selectedTopic, skillLevel],
     enabled: !!outlineQuery.data && !!selectedTopic,
@@ -153,7 +161,6 @@ export function LessonPage() {
   const lessonWait = useCountdown((outlineError ?? lessonError)?.retryAfterSeconds);
   const actionWait = useCountdown(actionError?.retryAfterSeconds);
 
-  useEffect(() => { setNote(safeGet(`note:${lessonId}`)); setBookmarked(safeGet(`bookmark:${lessonId}`) === "1"); }, [lessonId]);
   useEffect(() => { safeSet(`note:${lessonId}`, note); }, [note, lessonId]);
   useEffect(() => { safeSet(`bookmark:${lessonId}`, bookmarked ? "1" : "0"); }, [bookmarked, lessonId]);
 
