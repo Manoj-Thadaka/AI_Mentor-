@@ -9,7 +9,7 @@ import { ArrowRight, Book, Check, Chevron } from "../components/Icons";
 import { TutorCard } from "../components/TutorCard";
 import {
   CHECK_STEP, LAST_STEP, LESSON_PARTS, answeredCount, clampStep, describeLessonError, isCompleteLesson,
-  isNotImplemented, isValidCheck, lessonProgress, resultFeedback, toSubmission,
+  isNotImplemented, isValidCheck, lessonProgress, lessonQuery as buildLessonQuery, normalizeOutcome, resultFeedback, toSubmission,
   type CheckDelivery, type CheckOutcome, type FriendlyError,
 } from "../lib/lesson";
 import { previewCheck, previewLesson, previewScore } from "../lib/lessonPreview";
@@ -94,11 +94,13 @@ export function LessonPage() {
   const [note, setNote] = useState(() => safeGet(`note:${lessonId}`));
   const [bookmarked, setBookmarked] = useState(() => safeGet(`bookmark:${lessonId}`) === "1");
 
+  const skillLevel = dash.data?.skills.find((skill) => skill.skillKey === lessonId)?.verifiedLevel;
   const lessonQuery = useQuery<LoadedLesson>({
-    queryKey: ["lesson", pathId, lessonId, topic],
+    queryKey: ["lesson", pathId, lessonId, topic, skillLevel],
+    enabled: !dash.isPending, // wait for the learner's level so the lesson is requested once (AI calls are rate limited)
     retry: false,
     queryFn: async () => {
-      const path = `/path/${pathId}/lessons/${encodeURIComponent(lessonId)}${topic ? `?topic=${encodeURIComponent(topic)}` : ""}`;
+      const path = `/path/${pathId}/lessons/${encodeURIComponent(lessonId)}${buildLessonQuery(lessonId, topic, skillLevel)}`;
       try {
         const lesson = await apiFetch<Lesson>(path);
         if (!isCompleteLesson(lesson?.content)) throw new Error("This lesson is missing one of its five parts.");
@@ -136,7 +138,7 @@ export function LessonPage() {
   const startCheck = useMutation({
     mutationFn: async (): Promise<CheckDelivery> => {
       if (preview) return previewCheck();
-      const query = topic ? `?topic=${encodeURIComponent(topic)}` : "";
+      const query = buildLessonQuery(lessonId, loaded?.lesson.topic ?? topic, skillLevel);
       return apiFetch<CheckDelivery>(`/path/${pathId}/lessons/${encodeURIComponent(lessonId)}/check${query}`);
     },
     onSuccess: (delivery) => {
@@ -152,8 +154,14 @@ export function LessonPage() {
   const submitCheck = useMutation({
     mutationFn: async (): Promise<CheckOutcome> => {
       const payload = toSubmission(answers, check!);
-      if (preview) return previewScore(check!.quizId, payload);
-      return apiFetch<CheckOutcome>(`/quiz/${check!.quizId}/submit`, { method: "POST", body: JSON.stringify({ answers: payload }) });
+      if (preview) return previewScore(check!.quizId ?? "", payload);
+      // A stored quiz is scored by the quiz route; otherwise the lesson route scores the check.
+      const raw = check!.quizId
+        ? await apiFetch<unknown>(`/quiz/${check!.quizId}/submit`, { method: "POST", body: JSON.stringify({ answers: payload }) })
+        : await apiFetch<unknown>(`/path/${pathId}/lessons/${encodeURIComponent(lessonId)}/check`, {
+            method: "POST", body: JSON.stringify({ topic: loaded?.lesson.topic ?? topic, answers: payload }),
+          });
+      return normalizeOutcome(raw);
     },
     onSuccess: (result) => {
       setOutcome(result); setActionError(null);

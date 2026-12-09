@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ApiClientError } from "../api/client";
 import {
   CHECK_STEP, LESSON_PARTS, answeredCount, clampStep, describeLessonError, isCompleteLesson,
-  isNotImplemented, isValidCheck, lessonProgress, resultFeedback, toSubmission,
+  isNotImplemented, isValidCheck, lessonProgress, lessonQuery, normalizeOutcome, resultFeedback, toSubmission,
 } from "../lib/lesson";
 import { previewCheck, previewLesson, previewScore } from "../lib/lessonPreview";
 
@@ -49,9 +49,9 @@ describe("knowledge check", () => {
   it("scores the preview check on the module's own key and passes at three", () => {
     const check = previewCheck();
     const pick = (opts: number[]) => check.questions.map((q, i) => ({ questionId: q.questionId, selectedOption: opts[i] }));
-    expect(previewScore(check.quizId, pick([1, 2, 0, 1, 2]))).toEqual({ score: 5, questionCount: 5, passed: true });
-    expect(previewScore(check.quizId, pick([1, 2, 0, 0, 0])).passed).toBe(true);
-    expect(previewScore(check.quizId, pick([0, 0, 1, 0, 0])).passed).toBe(false);
+    expect(previewScore(check.quizId!, pick([1, 2, 0, 1, 2]))).toEqual({ score: 5, questionCount: 5, passed: true });
+    expect(previewScore(check.quizId!, pick([1, 2, 0, 0, 0])).passed).toBe(true);
+    expect(previewScore(check.quizId!, pick([0, 0, 1, 0, 0])).passed).toBe(false);
   });
   it("gives pass and retry feedback", () => {
     expect(resultFeedback({ score: 5, questionCount: 5, passed: true }).title).toBe("Perfect score");
@@ -78,5 +78,22 @@ describe("error handling", () => {
     expect(describeLessonError(new ApiClientError(401, "UNAUTHORIZED", "x")).retryable).toBe(false);
     expect(isNotImplemented(new ApiClientError(501, "NOT_IMPLEMENTED", "x"))).toBe(true);
     expect(isNotImplemented(new ApiClientError(503, "X", "x"))).toBe(false);
+  });
+});
+
+describe("API shape tolerance", () => {
+  it("builds the skill, topic and level query the lesson routes read", () => {
+    expect(lessonQuery("http_basics", "Requests & Responses", 2)).toBe("?skillKey=http_basics&topic=Requests+%26+Responses&level=2");
+    expect(lessonQuery("x", undefined, undefined)).toBe("?skillKey=x&level=1");
+    expect(lessonQuery("x", "t", 9)).toContain("level=1");
+  });
+  it("reads both outcome shapes and rejects malformed ones", () => {
+    expect(normalizeOutcome({ score: 4, questionCount: 5, passed: true })).toEqual({ score: 4, questionCount: 5, passed: true });
+    expect(normalizeOutcome({ score: 2, total: 5, passed: false, topicDone: false })).toEqual({ score: 2, questionCount: 5, passed: false });
+    expect(() => normalizeOutcome({ score: "x" })).toThrow();
+  });
+  it("accepts a check delivered without a quizId", () => {
+    const check = { questions: previewCheck().questions };
+    expect(isValidCheck(check)).toBe(true);
   });
 });

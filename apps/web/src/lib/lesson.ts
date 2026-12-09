@@ -18,9 +18,30 @@ export const LAST_STEP = CHECK_STEP;
 export const CHECK_QUESTION_COUNT = 5;
 
 export interface CheckQuestion { questionId: string; prompt: string; options: string[] }
-export interface CheckDelivery { quizId: string; questions: CheckQuestion[] }
+/** quizId is present when the server stores the check as a quiz; absent when it scores through the lesson route. */
+export interface CheckDelivery { quizId?: string; questions: CheckQuestion[] }
 export interface CheckOutcome { score: number; questionCount: number; passed: boolean }
 export type LessonContent = Lesson["content"];
+
+/** Query string the lesson and check routes read: skill, topic and level (0-3). */
+export function lessonQuery(skillKey: string, topic: string | undefined, level: number | undefined): string {
+  const params = new URLSearchParams({ skillKey });
+  if (topic) params.set("topic", topic);
+  const safeLevel = Number.isInteger(level) && level! >= 0 && level! <= 3 ? level! : 1;
+  params.set("level", String(safeLevel));
+  return `?${params.toString()}`;
+}
+
+/** Accepts both outcome shapes the API may return (questionCount or total). */
+export function normalizeOutcome(raw: unknown): CheckOutcome {
+  const r = (raw ?? {}) as { score?: unknown; questionCount?: unknown; total?: unknown; passed?: unknown };
+  const score = Number(r.score);
+  const count = Number(r.questionCount ?? r.total ?? CHECK_QUESTION_COUNT);
+  if (!Number.isFinite(score) || !Number.isFinite(count) || typeof r.passed !== "boolean") {
+    throw new Error("We couldn't read your result. Please try again.");
+  }
+  return { score, questionCount: count, passed: r.passed };
+}
 
 export function clampStep(step: number): number {
   if (!Number.isFinite(step)) return 0;
