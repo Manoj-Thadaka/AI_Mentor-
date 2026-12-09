@@ -116,7 +116,9 @@ export function LessonPage() {
               outlineId: `preview-outline-${lessonId}`,
               skillKey: lessonId,
               verifiedLevel: (skillLevel ?? 1) as TopicOutline["verifiedLevel"],
-              topics: ["Introduction", "Core concepts", "Practical examples", "Practice and application"],
+              topics: topic
+                ? [topic, "Core concepts", "Practical examples", "Practice and application"]
+                : ["Introduction", "Core concepts", "Practical examples", "Practice and application"],
               promptVersion: "preview",
             },
             preview: true,
