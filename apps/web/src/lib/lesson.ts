@@ -109,7 +109,7 @@ export function resultFeedback(outcome: CheckOutcome): { title: string; body: st
     return {
       tone: "pass",
       title: score === questionCount ? "Perfect score" : "Check passed",
-      body: `You answered ${score} of ${questionCount} correctly. This topic is ready to be marked complete.`,
+      body: `You answered ${score} of ${questionCount} correctly. Nice work on this topic.`,
     };
   }
   return {

@@ -2392,7 +2392,7 @@ code { font-family: ui-monospace, Consolas, monospace; }
 
 .lp-result { display: flex; gap: 1.4rem; align-items: center; padding: 1.4rem; border-radius: 12px; border: 1px solid var(--line); background: var(--panel-2); }
 .lp-result--pass { border-color: var(--accent); }
-.lp-score { display: flex; align-items: baseline; gap: .25rem; font-family: var(--sans); }
+.lp-score { display: flex; align-items: baseline; gap: .25rem; font-family: var(--sans); white-space: nowrap; flex-shrink: 0; }
 .lp-score strong { font-size: 3.2rem; line-height: 1; letter-spacing: -.05em; }
 .lp-score span { color: var(--muted); font-size: 1.1rem; }
 .lp-result p { margin: 0 0 .4rem; max-width: 48ch; }
