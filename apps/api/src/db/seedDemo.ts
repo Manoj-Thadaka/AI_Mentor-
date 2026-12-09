@@ -3,7 +3,7 @@
  * Idempotent — safe to run repeatedly. Password for every seeded learner is DemoPass123.
  */
 import { query } from "./pool";
-import { hashPassword } from "../modules/auth/auth.service";
+import { defaultPasswordHasher } from "../modules/auth/password.service";
 
 const PASSWORD = "DemoPass123";
 
@@ -31,7 +31,7 @@ const reviews: Array<{ rating: number; title: string; body: string; role: string
 ];
 
 export async function seedDemo(): Promise<void> {
-  const passwordHash = await hashPassword(PASSWORD);
+  const passwordHash = await defaultPasswordHasher.hash(PASSWORD);
 
   for (let index = 1; index <= 50; index += 1) {
     const email = `learner${String(index).padStart(2, "0")}@aimentor.dev`;
