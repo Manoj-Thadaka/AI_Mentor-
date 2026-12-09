@@ -165,8 +165,13 @@ export function DashboardPage() {
     return raw ? raw.charAt(0).toUpperCase() + raw.slice(1) : "Learner";
   })();
   const displayName = (() => {
-    const stored = localStorage.getItem("ai-mentor.displayName");
-    return stored?.trim() ? stored.trim() : defaultName;
+    try {
+      const stored = localStorage.getItem("ai-mentor.displayName");
+      return stored?.trim() ? stored.trim() : defaultName;
+    } catch {
+      // Storage may be unavailable in private browsing or restricted environments.
+      return defaultName;
+    }
   })();
 
   const startQuiz = useMutation({
