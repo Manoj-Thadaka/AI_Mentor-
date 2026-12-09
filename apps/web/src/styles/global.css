@@ -2421,3 +2421,26 @@ code { font-family: ui-monospace, Consolas, monospace; }
   .lp-nav { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) { .lp-bar span, .lp-steps button, .lp-options label { transition: none; } }
+
+
+/* Topic outline selector */
+.lp-topic-list button {
+  width: 100%;
+  display: grid;
+  gap: .1rem;
+  padding: .55rem .65rem;
+  border-radius: 10px;
+  text-align: left;
+  color: var(--fg);
+  background: transparent;
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: .84rem;
+  cursor: pointer;
+}
+.lp-topic-list button:hover { background: var(--panel-2); }
+.lp-topic-list .is-current button {
+  border-color: var(--accent);
+  background: var(--panel-2);
+  font-weight: 600;
+}
