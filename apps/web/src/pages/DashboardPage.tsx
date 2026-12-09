@@ -367,6 +367,7 @@ export function DashboardPage() {
                         ? `${active.gap ? `${active.gap} level gap · ` : ""}${active.topicsDone}/${active.topicsTotal ?? 0} topics complete. Your AI tutor adapts each lesson to your verified level.`
                         : "Your current path is complete. Pick a new direction to keep momentum."}
                     </p>
+                    <p className="muted">Next topic: {next?.topic ?? "Outline not generated yet"}</p>
                     <div className="recommended__footer">
                       <div className="recommended__meta">
                         <span><Clock size={14} /> {active?.topicsTotal ? `${active.topicsTotal * 25} min est.` : "Self-paced"}</span>
@@ -507,6 +508,26 @@ export function DashboardPage() {
                 </p>
               </section>
             </div>
+
+            <section className="surface proof-card" aria-label="Skill levels">
+              <div className="surface__head">
+                <p className="surface__label"><Shield size={16} /> SKILL LEVELS</p>
+                <span className="pill">{data.skills.length} SKILLS</span>
+              </div>
+              <ul className="proof-list">
+                {data.skills.map((skill) => (
+                  <li key={skill.skillKey}>
+                    <div>
+                      <strong>{skill.skillName}</strong>
+                      <small className="muted">
+                        Verified: {levelNames[skill.verifiedLevel]} · Target: {skill.targetLevel === null ? "Not set" : levelNames[skill.targetLevel]}
+                      </small>
+                    </div>
+                    <span className="pill">{skill.proven ? "Proven" : "In progress"}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
 
             {proofQueue.length > 0 && (
               <section className="surface proof-card" id="proof">
